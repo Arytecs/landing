@@ -290,6 +290,7 @@ footer{padding:58px 0 34px}
   .reveal.in{opacity:1;transform:none}
 }
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="d4c6acd1-1673-4e50-81b3-57fab0a893a3"></script>
 </head>
 <body>
 
@@ -677,7 +678,7 @@ footer{padding:58px 0 34px}
             </div>
           </div>
           <div class="cal-card">
-            <iframe src="https://calendly.com/araceliteruel/new-meeting?hide_event_type_details=1&hide_gdpr_banner=1" title="Reserva una llamada con Araceli Teruel" loading="lazy"></iframe>
+            <iframe id="calendly" src="https://calendly.com/araceliteruel/new-meeting?hide_event_type_details=1&hide_gdpr_banner=1&embed_domain=araceliteruel.es&embed_type=Inline" title="Reserva una llamada con Araceli Teruel" loading="lazy"></iframe>
           </div>
         </div>
       </div>
@@ -846,6 +847,20 @@ footer{padding:58px 0 34px}
 
   // El botón de reserva simplemente arranca la conversación de reserva; el agente ofrece huecos y pide los datos.
   panel.querySelector('.at-book').onclick=function(){ if(!panel.classList.contains('open')) open(false); sendText('Quiero reservar una llamada'); };
+})();
+</script>
+<script>
+/* Calendly: pasa las etiquetas utm de la visita a la reserva y avisa a Umami cuando alguien elige hora o reserva */
+(function(){
+  var f=document.getElementById('calendly'); if(!f) return;
+  var q=new URLSearchParams(location.search), extra='';
+  ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){ if(q.get(k)) extra+='&'+k+'='+encodeURIComponent(q.get(k)); });
+  if(extra) f.src=f.src+extra;
+  window.addEventListener('message',function(e){
+    if(e.origin!=='https://calendly.com'||!e.data||!e.data.event) return;
+    var n={'calendly.date_and_time_selected':'calendly-hora-elegida','calendly.event_scheduled':'calendly-reserva'}[e.data.event];
+    if(n&&window.umami) window.umami.track(n);
+  });
 })();
 </script>
 </body>
